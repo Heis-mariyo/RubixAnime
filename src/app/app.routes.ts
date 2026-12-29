@@ -9,27 +9,27 @@ export const routes: Routes = [
   {
     path: '',
     component: Home,
-    title: 'Last Train Home — Station',
+    title: 'Rubix Anime',
   },
   {
     path: 'search',
     component: SearchComponent,
-    title: 'Explore Anime — Last Train Home',
+    title: 'Explore Anime — Rubix Anime',
   },
   {
     path: 'list',
     component: MyList,
-    title: 'My Collection — Last Train Home',
+    title: 'My Collection — Rubix Anime',
   },
   {
     path: 'anime/:id',
     component: AnimeDetails,
-    title: 'Anime Details — Last Train Home',
+    title: 'Anime Details — Rubix Anime',
   },
   {
     path: 'watch/:id',
     component: Watch,
-    title: 'Watch — Last Train Home',
+    title: 'Watch — Rubix Anime',
   },
   {
     path: '**',
