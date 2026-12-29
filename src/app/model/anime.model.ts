@@ -9,6 +9,7 @@ export interface Episode {
 export interface Anime {
   id: string;
   title: string;
+  nativeTitle?: string;
   coverImage: string;
   bannerImage: string;
   rating: number;
@@ -17,5 +18,8 @@ export interface Anime {
   description: string;
   year: number;
   status: string;
+  season?: string;
+  format?: string;
+  trailerUrl?: string;
   episodeList?: Episode[];
 }

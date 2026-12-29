@@ -1,39 +1,129 @@
-<div class="min-h-screen pt-24 px-4 max-w-7xl mx-auto">
-      <!-- Search Input -->
-      <div class="relative max-w-2xl mx-auto mb-12">
-        <input 
-          [formControl]="searchControl"
-          type="text" 
-          placeholder="Search for anime..." 
-          class="w-full bg-gray-100 dark:bg-gray-900/50 border border-gray-300 dark:border-white/10 rounded-2xl py-4 pl-14 pr-4 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:focus:ring-purple-500 transition-all text-lg shadow-xl backdrop-blur-sm"
-          autofocus
+<div class="min-h-screen pt-24 md:pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+
+  <!-- Header & Search Bar -->
+  <div class="max-w-3xl mx-auto text-center mb-10">
+    <span class="text-[11px] uppercase tracking-[0.24em] text-[#F28C6F] font-semibold">
+      Timetable & Archive
+    </span>
+    <h1 class="font-display text-4xl md:text-5xl font-semibold text-[#F3E9D2] mt-2 mb-6">
+      Explore Anime
+    </h1>
+
+    <div class="relative">
+      <input
+        [formControl]="searchControl"
+        type="text"
+        placeholder="Search by title, e.g. Frieren, Cowboy Bebop, Mushishi..."
+        class="w-full bg-[#2C4F52] border border-[#A9C8B0]/25 rounded-2xl py-4 pl-14 pr-12 text-[#F3E9D2] placeholder-[#A9C8B0]/60 focus:outline-none focus:border-[#F28C6F] focus:ring-2 focus:ring-[#F28C6F]/30 transition-all text-base shadow-xl"
+        autofocus
+      />
+      <svg
+        class="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#F28C6F]"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+
+      @if (searchControl.value || selectedGenre()) {
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-[#A9C8B0] hover:text-[#F28C6F] px-2 py-1 rounded-md cursor-pointer"
         >
-        <svg class="absolute left-5 top-5 h-6 w-6 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          Reset
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Filters: Sort & Genre Pills -->
+  <div class="mb-10 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#A9C8B0]/15">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs uppercase tracking-wider text-[#A9C8B0] mr-1">Sort:</span>
+        @for (opt of sortOptions; track opt.value) {
+          <button
+            type="button"
+            (click)="selectSort(opt.value)"
+            class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer"
+            [ngClass]="selectedSort() === opt.value
+              ? 'bg-[#F28C6F] text-[#172C2E] font-semibold'
+              : 'bg-[#2C4F52] text-[#A9C8B0] hover:text-[#F3E9D2] border border-[#A9C8B0]/15'"
+          >
+            {{ opt.label }}
+          </button>
+        }
       </div>
 
-      <!-- Results Area -->
-      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-        
-        <!-- Loading Skeletons -->
-        <ng-container *ngIf="loading">
-          <app-skeleton-card *ngFor="let s of [1,2,3,4,5]"></app-skeleton-card>
-        </ng-container>
+      <span class="text-xs text-[#A9C8B0]">
+        {{ results().length }} {{ results().length === 1 ? 'title' : 'titles' }}
+      </span>
+    </div>
 
-        <!-- Results -->
-        <ng-container *ngIf="!loading">
-          <app-anime-card 
-            *ngFor="let anime of results" 
-            [anime]="anime"
-            (onClick)="onAnimeClick($event)">
-          </app-anime-card>
-        </ng-container>
+    <!-- Genre Filter Chips -->
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="selectGenre('')"
+        class="px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer"
+        [ngClass]="selectedGenre() === ''
+          ? 'bg-[#F28C6F]/20 text-[#F28C6F] border border-[#F28C6F]/50'
+          : 'bg-[#2C4F52]/70 text-[#A9C8B0] hover:text-[#F3E9D2] border border-[#A9C8B0]/15'"
+      >
+        All Genres
+      </button>
 
+      @for (genre of store.availableGenres; track genre) {
+        <button
+          type="button"
+          (click)="selectGenre(genre)"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer"
+          [ngClass]="selectedGenre() === genre
+            ? 'bg-[#F28C6F]/20 text-[#F28C6F] border border-[#F28C6F]/50'
+            : 'bg-[#2C4F52]/70 text-[#A9C8B0] hover:text-[#F3E9D2] border border-[#A9C8B0]/15'"
+        >
+          {{ genre }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Results Grid -->
+  @if (loading()) {
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+      @for (s of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track s) {
+        <app-skeleton-card></app-skeleton-card>
+      }
+    </div>
+  } @else if (results().length > 0) {
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+      @for (anime of results(); track anime.id) {
+        <app-anime-card [anime]="anime" (onClick)="onAnimeClick($event)"></app-anime-card>
+      }
+    </div>
+  } @else {
+    <!-- Empty State -->
+    <div class="max-w-md mx-auto text-center py-20 px-6 rounded-3xl bg-[#2C4F52]/60 border border-[#A9C8B0]/15">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-[#1F3A3D] border border-[#A9C8B0]/20 flex items-center justify-center text-[#F28C6F]">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
       </div>
-
-      <!-- Empty State -->
-      <div *ngIf="!loading && results.length === 0 && searchControl.value" class="text-center mt-20">
-        <div class="text-6xl mb-4">😕</div>
-        <h3 class="text-2xl text-gray-900 dark:text-white font-bold">No results found</h3>
-        <p class="text-gray-600 dark:text-gray-400 mt-2">Try searching for "Titan" or "One Piece"</p>
-      </div>
+      <h3 class="font-display text-2xl font-semibold text-[#F3E9D2]">No stops matched that search</h3>
+      <p class="text-sm text-[#A9C8B0] mt-2 mb-6">
+        Try a different title, or clear your genre filters to browse all departures.
+      </p>
+      <button
+        type="button"
+        (click)="clearFilters()"
+        class="px-5 py-2.5 rounded-xl bg-[#F28C6F] hover:bg-[#F5A087] text-[#172C2E] font-semibold text-sm transition-colors cursor-pointer"
+      >
+        Clear Filters
+      </button>
+    </div>
+  }
 </div>

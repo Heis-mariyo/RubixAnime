@@ -1,89 +1,176 @@
-<div class="min-h-screen relative pb-20" *ngIf="store.currentAnime() as anime">
-      
-      <!-- Hero Section -->
-      <div class="relative h-[70vh] w-full overflow-hidden">
-        <div class="absolute inset-0">
-          <img [src]="anime.bannerImage" class="w-full h-full object-cover opacity-60" />
-          <div class="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0f0f0f] via-white/50 dark:via-[#0f0f0f]/50 to-transparent"></div>
-          <div class="absolute inset-0 bg-gradient-to-r from-white dark:from-[#0f0f0f] via-white/30 dark:via-[#0f0f0f]/30 to-transparent"></div>
+@if (store.detailLoading() && !store.currentAnime()) {
+  <!-- Detail Loading Skeleton -->
+  <div class="min-h-screen pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
+      <div class="md:col-span-4 aspect-[3/4] rounded-2xl bg-[#2C4F52] animate-pulse"></div>
+      <div class="md:col-span-8 space-y-4">
+        <div class="h-6 w-48 rounded-full bg-[#2C4F52] animate-pulse"></div>
+        <div class="h-12 w-3/4 rounded-xl bg-[#2C4F52] animate-pulse"></div>
+        <div class="h-24 w-full rounded-xl bg-[#2C4F52]/70 animate-pulse"></div>
+      </div>
+    </div>
+  </div>
+} @else if (store.currentAnime(); as anime) {
+  <div class="min-h-screen pb-20">
+    <!-- Atmospheric Hero Backdrop -->
+    <div class="relative min-h-[68vh] w-full overflow-hidden flex items-end pt-28 pb-12 bg-[#172C2E]">
+      <div class="absolute inset-0">
+        <img
+          [src]="anime.bannerImage"
+          [alt]="anime.title"
+          class="w-full h-full object-cover opacity-35"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1F3A3D] via-[#1F3A3D]/75 to-[#172C2E]/70"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#172C2E]/95 via-[#1F3A3D]/75 to-transparent"></div>
+      </div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col md:flex-row gap-8 lg:gap-12 items-start md:items-end">
+        <!-- Framed Poster -->
+        <div class="w-44 sm:w-56 md:w-64 shrink-0 rounded-2xl p-2 bg-[#2C4F52]/85 border border-[#A9C8B0]/25 shadow-2xl animate-fade-in-up">
+          <img
+            [src]="anime.coverImage"
+            [alt]="anime.title"
+            class="w-full aspect-[3/4] object-cover rounded-xl"
+          />
         </div>
 
-        <div class="absolute bottom-0 left-0 w-full p-6 md:p-12 z-10 flex flex-col md:flex-row gap-8 items-end max-w-7xl mx-auto">
-          <!-- Poster -->
-          <div class="hidden md:block w-64 rounded-xl overflow-hidden shadow-[0_0_30px_rgba(0,0,0,0.5)] border border-gray-300 dark:border-white/10 animate-fade-in-up">
-            <img [src]="anime.coverImage" class="w-full" />
-          </div>
-
-          <!-- Info -->
-          <div class="flex-1 mb-8 animate-fade-in-up [animation-delay:200ms]">
-            <div class="flex gap-2 mb-4">
-              <span *ngFor="let genre of anime.genres" class="px-3 py-1 rounded-full bg-blue-100 dark:bg-white/10 backdrop-blur-md text-xs font-bold text-blue-700 dark:text-purple-300 border border-blue-200 dark:border-white/10 uppercase tracking-wider">
+        <!-- Info Column -->
+        <div class="flex-1 animate-fade-in-up">
+          <div class="flex flex-wrap gap-2 mb-4">
+            @for (genre of anime.genres; track genre) {
+              <span class="px-3 py-1 rounded-full bg-[#2C4F52]/85 border border-[#A9C8B0]/20 text-xs font-medium text-[#A9C8B0]">
                 {{ genre }}
               </span>
-            </div>
-            
-            <h1 class="text-4xl md:text-6xl font-black text-gray-900 dark:text-white leading-tight mb-4 tracking-tight drop-shadow-xl font-[Noto_Sans_JP]">
-              {{ anime.title }}
-            </h1>
+            }
+          </div>
 
-            <p class="text-gray-700 dark:text-gray-300 text-lg max-w-2xl leading-relaxed mb-8 line-clamp-3">
-              {{ anime.description }}
-            </p>
+          <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-[#F3E9D2] leading-[1.08] mb-2">
+            {{ anime.title }}
+          </h1>
 
-            <div class="flex gap-4">
-              <button 
-                (click)="watchEpisode(anime.id)"
-                class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold text-lg flex items-center gap-3 transition-all hover:scale-105 shadow-[0_0_20px_rgba(168,85,247,0.4)]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                Watch E1
-              </button>
-              
-              <button 
-                (click)="onToggleList(anime.id)"
-                class="bg-gray-200 dark:bg-white/10 backdrop-blur-md hover:bg-gray-300 dark:hover:bg-white/20 text-gray-900 dark:text-white px-6 py-4 rounded-xl font-bold flex items-center gap-2 border border-gray-300 dark:border-white/10 transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" 
-                     [class.fill-red-500]="store.isCurrentAnimeInList()" 
-                     [class.text-red-500]="store.isCurrentAnimeInList()" 
-                     [class.text-gray-900]="!store.isCurrentAnimeInList()"
-                     [class.dark:text-white]="!store.isCurrentAnimeInList()"
-                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-                {{ store.isCurrentAnimeInList() ? 'Saved' : 'Add to List' }}
-              </button>
-            </div>
+          @if (anime.nativeTitle) {
+            <p class="font-jp text-sm text-[#A9C8B0]/85 mb-4">{{ anime.nativeTitle }}</p>
+          }
+
+          <!-- Metadata Bar -->
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#A9C8B0] mb-5">
+            @if (anime.rating > 0) {
+              <span class="px-3 py-1 rounded-full bg-[#2C4F52] border border-[#A9C8B0]/20 text-[#F3E9D2] font-semibold">
+                <span class="text-[#F28C6F]">★</span> {{ anime.rating }}
+              </span>
+            }
+            <span class="px-3 py-1 rounded-full bg-[#2C4F52]/70 border border-[#A9C8B0]/15">{{ anime.year }}</span>
+            <span class="px-3 py-1 rounded-full bg-[#2C4F52]/70 border border-[#A9C8B0]/15">{{ anime.status }}</span>
+            <span class="px-3 py-1 rounded-full bg-[#2C4F52]/70 border border-[#A9C8B0]/15">
+              {{ anime.episodes > 0 ? anime.episodes + ' Episodes' : 'Ongoing' }}
+            </span>
+          </div>
+
+          <p class="text-[#F3E9D2]/85 text-sm sm:text-base max-w-3xl leading-relaxed mb-7 whitespace-pre-line">
+            {{ anime.description }}
+          </p>
+
+          <div class="flex flex-wrap gap-3.5">
+            <button
+              type="button"
+              (click)="watchEpisode(anime.id)"
+              class="px-7 py-3.5 rounded-xl bg-[#F28C6F] hover:bg-[#F5A087] text-[#172C2E] font-semibold text-base flex items-center gap-2.5 shadow-[0_8px_24px_rgba(242,140,111,0.3)] transition-all cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              {{ anime.trailerUrl ? 'Watch Trailer' : 'Open Player' }}
+            </button>
+
+            <button
+              type="button"
+              (click)="onToggleList(anime.id)"
+              class="px-6 py-3.5 rounded-xl font-medium flex items-center gap-2 border transition-all cursor-pointer"
+              [ngClass]="store.isCurrentAnimeInList()
+                ? 'bg-[#F28C6F]/20 border-[#F28C6F] text-[#F28C6F]'
+                : 'bg-[#2C4F52] hover:bg-[#355E62] border-[#A9C8B0]/25 text-[#F3E9D2]'"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                [attr.fill]="store.isCurrentAnimeInList() ? 'currentColor' : 'none'"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              {{ store.isCurrentAnimeInList() ? 'Saved in Collection' : 'Add to Collection' }}
+            </button>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Episode List -->
-      <div class="max-w-7xl mx-auto px-4 py-12">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
-          <span class="w-1 h-8 bg-blue-500 rounded-full"></span>
+    <!-- Episode List -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="font-display text-3xl font-semibold text-[#F3E9D2] flex items-center gap-3">
+          <span class="w-1.5 h-7 bg-[#F28C6F] rounded-full"></span>
           Episodes
         </h2>
-        
-        <div class="space-y-4">
-          <div *ngFor="let ep of displayedEpisodes" class="group flex items-center gap-4 p-4 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 border border-gray-200 dark:border-white/5 hover:border-blue-500/30 transition-all cursor-pointer">
-            <div class="relative w-40 aspect-video rounded-lg overflow-hidden bg-gray-300 dark:bg-gray-800">
-              <img [src]="ep.image" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
-              <div class="absolute inset-0 flex items-center justify-center">
-                <div class="w-10 h-10 rounded-full bg-black/60 backdrop-blur flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform scale-50 group-hover:scale-100">
-                  <svg class="h-5 w-5 text-white fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <span class="text-xs text-[#A9C8B0]">{{ displayedEpisodes.length }} listed</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        @for (ep of displayedEpisodes; track ep.id) {
+          <div
+            (click)="watchEpisode(anime.id)"
+            class="group flex items-center gap-4 p-3.5 rounded-2xl bg-[#2C4F52] hover:bg-[#355E62] border border-[#A9C8B0]/15 hover:border-[#F28C6F]/50 transition-all cursor-pointer"
+          >
+            <div class="relative w-32 sm:w-36 aspect-video rounded-xl overflow-hidden bg-[#172C2E] shrink-0">
+              <img
+                [src]="ep.image"
+                [alt]="ep.title"
+                class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+              />
+              <div class="absolute inset-0 flex items-center justify-center bg-[#172C2E]/30">
+                <div class="w-9 h-9 rounded-full bg-[#F28C6F] text-[#172C2E] flex items-center justify-center opacity-85 group-hover:scale-110 transition-transform">
+                  <svg class="h-4 w-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
                 </div>
               </div>
             </div>
-            <div class="flex-1">
-              <h4 class="text-gray-900 dark:text-white font-bold mb-1 group-hover:text-blue-600 dark:group-hover:text-purple-400 transition-colors">{{ ep.title }}</h4>
-              <span class="text-gray-600 dark:text-gray-500 text-sm">{{ ep.duration }}</span>
+
+            <div class="flex-1 min-w-0">
+              <span class="text-[11px] uppercase tracking-wider text-[#F28C6F] font-semibold">
+                Stop {{ ep.number }}
+              </span>
+              <h4 class="text-[#F3E9D2] font-semibold truncate group-hover:text-[#F28C6F] transition-colors">
+                {{ ep.title }}
+              </h4>
+              <span class="text-xs text-[#A9C8B0]">{{ ep.duration }}</span>
             </div>
           </div>
-          
-          <!-- Infinite Scroll Anchor -->
-          <div #scrollAnchor class="h-10 w-full flex justify-center py-4" *ngIf="hasMoreEpisodes">
-            <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-          </div>
-        </div>
+        }
       </div>
 
-</div>
+      @if (hasMoreEpisodes) {
+        <div #scrollAnchor class="h-12 w-full flex justify-center items-center py-6">
+          <div class="w-6 h-6 border-2 border-[#F28C6F] border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <!-- Not Found State -->
+  <div class="min-h-[75vh] flex items-center justify-center px-4 pt-20">
+    <div class="max-w-md w-full rounded-3xl bg-[#2C4F52] border border-[#A9C8B0]/20 p-8 text-center">
+      <h2 class="font-display text-3xl text-[#F3E9D2] mb-2">Station Not Found</h2>
+      <p class="text-sm text-[#A9C8B0] mb-6">
+        We couldn't find details for this anime title.
+      </p>
+      <button
+        type="button"
+        (click)="goHome()"
+        class="px-6 py-2.5 rounded-xl bg-[#F28C6F] hover:bg-[#F5A087] text-[#172C2E] font-semibold text-sm transition-colors cursor-pointer"
+      >
+        Return to Station
+      </button>
+    </div>
+  </div>
+}

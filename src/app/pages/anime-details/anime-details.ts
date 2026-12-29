@@ -1,18 +1,16 @@
-import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, inject, effect } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AnimeStore } from '../../services/anime';
 import { Episode } from '../../model/anime.model';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-anime-details',
   standalone: true,
   imports: [CommonModule],
-  // REMOVED: animations: [ ... ] array
-  templateUrl: `./anime-details.html`,
+  templateUrl: './anime-details.html',
 })
-export class AnimeDetails implements OnInit, AfterViewInit {
+export class AnimeDetails implements OnInit, AfterViewInit, OnDestroy {
   store = inject(AnimeStore);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -21,7 +19,7 @@ export class AnimeDetails implements OnInit, AfterViewInit {
 
   displayedEpisodes: Episode[] = [];
   page = 0;
-  pageSize = 5;
+  pageSize = 6;
   hasMoreEpisodes = true;
   private observer: IntersectionObserver | null = null;
 
@@ -38,10 +36,11 @@ export class AnimeDetails implements OnInit, AfterViewInit {
   }
 
   ngOnInit() {
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
       if (id) {
         this.store.selectedAnimeId.set(id);
+        this.store.fetchAnimeById(id);
       }
     });
   }
@@ -57,36 +56,49 @@ export class AnimeDetails implements OnInit, AfterViewInit {
     });
 
     setTimeout(() => {
-        if (this.scrollAnchor) {
-            this.observer?.observe(this.scrollAnchor.nativeElement);
-        }
+      if (this.scrollAnchor) {
+        this.observer?.observe(this.scrollAnchor.nativeElement);
+      }
     }, 100);
   }
 
   loadMoreEpisodes(allEpisodes: Episode[]) {
-    if (!allEpisodes.length) return;
+    if (!allEpisodes.length) {
+      this.hasMoreEpisodes = false;
+      return;
+    }
 
-    setTimeout(() => {
-      const nextBatch = allEpisodes.slice(
-        this.page * this.pageSize, 
-        (this.page + 1) * this.pageSize
-      );
-      
-      if (nextBatch.length > 0) {
-        this.displayedEpisodes = [...this.displayedEpisodes, ...nextBatch];
-        this.page++;
-      } else {
+    const nextBatch = allEpisodes.slice(
+      this.page * this.pageSize,
+      (this.page + 1) * this.pageSize
+    );
+
+    if (nextBatch.length > 0) {
+      this.displayedEpisodes = [...this.displayedEpisodes, ...nextBatch];
+      this.page++;
+      if (this.displayedEpisodes.length >= allEpisodes.length) {
         this.hasMoreEpisodes = false;
-        this.observer?.disconnect();
       }
-    }, 500);
+    } else {
+      this.hasMoreEpisodes = false;
+      this.observer?.disconnect();
+    }
   }
 
   onToggleList(id: string) {
-    this.store.toggleMyList(id);
+    const anime = this.store.currentAnime() ?? undefined;
+    this.store.toggleMyList(id, anime);
   }
 
   watchEpisode(id: string) {
     this.router.navigate(['/watch', id]);
+  }
+
+  goHome() {
+    this.router.navigate(['/']);
+  }
+
+  ngOnDestroy() {
+    this.observer?.disconnect();
   }
 }

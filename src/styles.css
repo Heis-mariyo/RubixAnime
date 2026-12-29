@@ -1,59 +1,127 @@
 /* Tailwind v4 Syntax */
 @import "tailwindcss";
 
-/* Force class-based dark mode to override media queries */
-@layer components {
-  /* Light mode overrides */
-  html:not(.dark) body,
-  html:not(.dark) #root,
-  html:not(.dark) app-root,
-  html:not(.dark) app-root > div > div {
-    background-color: white !important;
-    color: rgb(17, 24, 39) !important;
-  }
+@theme {
+  --color-deep-teal: #1F3A3D;
+  --color-soft-teal: #2C4F52;
+  --color-muted-teal: #355E62;
+  --color-night-teal: #172C2E;
+  --color-cream: #F3E9D2;
+  --color-sunset-coral: #F28C6F;
+  --color-sage: #A9C8B0;
 
-  /* Dark mode overrides */
-  html.dark body,
-  html.dark #root,
-  html.dark app-root,
-  html.dark app-root > div > div {
-    background-color: #0f0f0f !important;
-    color: rgb(243, 244, 246) !important;
-  }
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Noto Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-jp: "Noto Sans JP", "Noto Sans", sans-serif;
 }
 
+:root {
+  --lth-bg: #1F3A3D;
+  --lth-surface: #2C4F52;
+  --lth-surface-hover: #355E62;
+  --lth-inset: #172C2E;
+  --lth-cream: #F3E9D2;
+  --lth-coral: #F28C6F;
+  --lth-coral-hover: #F5A087;
+  --lth-sage: #A9C8B0;
+}
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: var(--lth-bg);
+    color: var(--lth-cream);
   }
 
   body {
     margin: 0;
-    font-family: 'Noto Sans', sans-serif;
-    /* Remove the @apply line - let the app component handle it */
+    font-family: "Noto Sans", "Noto Sans JP", system-ui, sans-serif;
+    background-color: var(--lth-bg);
+    color: var(--lth-cream);
+    overflow-x: hidden;
   }
 
-  /* Ensure the app takes full height */
   app-root {
     display: block;
     min-height: 100vh;
   }
 }
 
-/* Custom Scrollbar Utilities */
-@layer utilities {
-  ::-webkit-scrollbar {
-    width: 8px;
+/* Purposeful subtle animations */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
   }
-  ::-webkit-scrollbar-track {
-    /* Track adapts to theme */
-    @apply bg-gray-100 dark:bg-[#0f0f0f];
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
-  ::-webkit-scrollbar-thumb {
-    @apply bg-gray-400 dark:bg-[#333] rounded;
+}
+
+@keyframes softPulse {
+  0%, 100% {
+    opacity: 0.45;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-blue-500 dark:bg-[#6b21a8];
+  50% {
+    opacity: 0.85;
   }
+}
+
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lth-shimmer {
+  animation: shimmerSlide 1.8s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .lth-shimmer {
+    animation: none !important;
+  }
+}
+
+/* Subtle horizontal scroll rail */
+.lth-scroll-rail {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(169, 200, 176, 0.25) transparent;
+}
+.lth-scroll-rail::-webkit-scrollbar {
+  height: 6px;
+}
+.lth-scroll-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+.lth-scroll-rail::-webkit-scrollbar-thumb {
+  background: rgba(169, 200, 176, 0.25);
+  border-radius: 9999px;
+}
+.lth-scroll-rail::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 140, 111, 0.6);
+}
+
+/* Global Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #172C2E;
+}
+::-webkit-scrollbar-thumb {
+  background: #2C4F52;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #F28C6F;
 }

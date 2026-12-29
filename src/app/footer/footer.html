@@ -1,40 +1,28 @@
-<footer
-  class="mt-auto border-t border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-black/40 backdrop-blur-md transition-colors duration-300"
->
-  <div class="max-w-7xl mx-auto px-4 py-4 md:py-6">
-    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-      <!-- Links Section -->
-      <div class="flex flex-wrap justify-center gap-8">
-        <a
-          href="#"
-          class="text-sm font-medium text-gray-950 dark:text-gray-400 hover:text-blue-900 dark:hover:text-blue-400 transition-colors"
-        >
-          About
-        </a>
-        <a
-          href="#"
-          class="text-sm font-medium text-gray-950 dark:text-gray-400 hover:text-blue-900 dark:hover:text-blue-400 transition-colors"
-        >
-          Contact
-        </a>
-        <a
-          href="#"
-          class="text-sm font-medium text-gray-950 dark:text-gray-400 hover:text-blue-900 dark:hover:text-blue-400 transition-colors"
-        >
-          Terms & Privacy
-        </a>
+<footer class="mt-auto border-t border-[#A9C8B0]/15 bg-[#172C2E]/90 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <!-- Brand Sign-off -->
+      <div class="text-center md:text-left">
+        <p class="font-display text-lg font-semibold text-[#F3E9D2] tracking-wide">
+          Rubix Anime <span class="text-[#A9C8B0]/60 font-sans text-xs ml-2 uppercase tracking-[0.2em]">終電</span>
+        </p>
+        <p class="text-xs text-[#A9C8B0]/80 mt-1">
+          A quiet late-night sanctuary for anime discovery.
+        </p>
       </div>
 
-      <!-- Copyright Section -->
+      <!-- Navigation Links -->
+      <div class="flex flex-wrap justify-center gap-6 text-sm">
+        <a routerLink="/" class="text-[#A9C8B0] hover:text-[#F28C6F] transition-colors">Station</a>
+        <a routerLink="/search" class="text-[#A9C8B0] hover:text-[#F28C6F] transition-colors">Explore</a>
+        <a routerLink="/list" class="text-[#A9C8B0] hover:text-[#F28C6F] transition-colors">My List</a>
+      </div>
+
+      <!-- Attribution -->
       <div class="text-center md:text-right">
-        <p class="text-sm text-gray-950 dark:text-gray-500">
-          &copy; 2025
-          <span class="font-bold text-gray-950 dark:text-gray-200"
-            >RubixAnime</span
-          >. Built by
-          <span class="text-blue-900 dark:text-blue-400 font-semibold"
-            >Mario</span
-          >.
+        <p class="text-xs text-[#A9C8B0]/70">
+          Data via <span class="text-[#F3E9D2]">AniList</span> · Built by
+          <span class="text-[#F28C6F] font-medium">Mario</span>
         </p>
       </div>
     </div>

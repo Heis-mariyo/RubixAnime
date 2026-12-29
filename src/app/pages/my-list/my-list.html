@@ -1,64 +1,70 @@
- <div class="min-h-screen pt-24 px-4 max-w-7xl mx-auto pb-12">
-      <!-- Header -->
-      <div class="mb-10 border-b border-gray-200 dark:border-white/10 pb-6">
-        <h1
-          class="text-4xl font-black text-black dark:text-white font-mono tracking-tight flex items-center gap-3"
-        >
-          <span class="text-blue-500">MY</span> LIST
-          <span
-            class="text-sm bg-blue-500/10 text-blue-500 px-3 py-1 rounded-full border border-blue-500/20 font-sans font-bold"
-          >
-            {{ savedAnimes().length }}
-          </span>
-        </h1>
-        <p class="text-gray-700 dark:text-gray-400 mt-2">
-          Your personal collection of saved anime.
-        </p>
-      </div>
+<div class="min-h-screen pt-24 md:pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
-      <!-- Content Grid -->
-      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-        <!-- List Items -->
-        @for (anime of savedAnimes(); track anime.id) {
-        <app-anime-card [anime]="anime" (onClick)="onAnimeClick($event)">
-        </app-anime-card>
-        }
-      </div>
+  <!-- Header -->
+  <div class="mb-10 pb-6 border-b border-[#A9C8B0]/15 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-[#F28C6F] font-semibold">
+        Personal Car
+      </span>
+      <h1 class="font-display text-4xl md:text-5xl font-semibold text-[#F3E9D2] mt-1 flex items-center gap-3">
+        My Collection
+        <span class="text-sm font-sans font-semibold px-3 py-1 rounded-full bg-[#F28C6F]/15 text-[#F28C6F] border border-[#F28C6F]/30">
+          {{ savedAnimes().length }}
+        </span>
+      </h1>
+      <p class="text-sm text-[#A9C8B0] mt-2">
+        Stories you've bookmarked for quiet evenings.
+      </p>
+    </div>
 
-      <!-- Empty State -->
-      @if (savedAnimes().length === 0) {
-      <div class="flex flex-col items-center justify-center py-20 text-center">
-        <div
-          class="w-24 h-24 bg-gray-100 dark:bg-white/5 rounded-full flex items-center justify-center mb-6 animate-pulse"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-10 w-10 text-gray-400"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-            />
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
-          Your list is empty
-        </h3>
-        <p class="text-gray-600 dark:text-gray-400 max-w-md mb-8">
-          Start exploring and click the "Add to List" button to save your favorites
-          here.
-        </p>
-        <button
-          (click)="goHome()"
-          class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(168,85,247,0.3)]"
-        >
-          Explore Trending
-        </button>
-      </div>
+    @if (savedAnimes().length > 0) {
+      <button
+        type="button"
+        (click)="goExplore()"
+        class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#2C4F52] hover:bg-[#355E62] border border-[#A9C8B0]/20 text-sm text-[#F3E9D2] transition-colors cursor-pointer"
+      >
+        + Discover more
+      </button>
+    }
+  </div>
+
+  <!-- Content Grid -->
+  @if (savedAnimes().length > 0) {
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+      @for (anime of savedAnimes(); track anime.id) {
+        <app-anime-card [anime]="anime" (onClick)="onAnimeClick($event)"></app-anime-card>
       }
     </div>
+  } @else {
+    <!-- Empty State -->
+    <div class="max-w-lg mx-auto my-12 p-10 rounded-3xl bg-[#2C4F52]/70 border border-[#A9C8B0]/15 text-center shadow-xl">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#1F3A3D] border border-[#A9C8B0]/20 flex items-center justify-center text-[#F28C6F]">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+      </div>
+      <h2 class="font-display text-2xl font-semibold text-[#F3E9D2] mb-2">
+        Your collection is quiet
+      </h2>
+      <p class="text-sm text-[#A9C8B0] mb-7 leading-relaxed">
+        Tap the bookmark icon on any anime card or details page to save it here for later.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          (click)="goHome()"
+          class="px-6 py-3 rounded-xl bg-[#F28C6F] hover:bg-[#F5A087] text-[#172C2E] font-semibold text-sm transition-colors cursor-pointer"
+        >
+          Return to Station
+        </button>
+        <button
+          type="button"
+          (click)="goExplore()"
+          class="px-6 py-3 rounded-xl bg-[#1F3A3D] hover:bg-[#172C2E] text-[#F3E9D2] border border-[#A9C8B0]/20 font-medium text-sm transition-colors cursor-pointer"
+        >
+          Explore Genres
+        </button>
+      </div>
+    </div>
+  }
+</div>

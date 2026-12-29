@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-// Import the correct Class Names (usually suffixed with Component)
 import { Home } from './pages/home/home';
 import { SearchComponent } from './pages/search/search';
 import { AnimeDetails } from './pages/anime-details/anime-details';
@@ -7,35 +6,33 @@ import { MyList } from './pages/my-list/my-list';
 import { Watch } from './pages/watch/watch';
 
 export const routes: Routes = [
-  { 
-    path: '', 
+  {
+    path: '',
     component: Home,
-    title: 'Rubix Anime - Home'
+    title: 'Last Train Home — Station',
   },
-  { 
-    path: 'search', 
-    component: SearchComponent, 
-    title: 'Search Anime' 
+  {
+    path: 'search',
+    component: SearchComponent,
+    title: 'Explore Anime — Last Train Home',
   },
-  { 
-    // This path must match what is in your Navbar navigateTo('list')
-    path: 'list', 
-    component: MyList, 
-    title: 'My Collection' 
+  {
+    path: 'list',
+    component: MyList,
+    title: 'My Collection — Last Train Home',
   },
-  { 
-    path: 'anime/:id', 
-    component: AnimeDetails, 
-    title: 'Anime Details' 
+  {
+    path: 'anime/:id',
+    component: AnimeDetails,
+    title: 'Anime Details — Last Train Home',
   },
-  { 
-    path: 'watch/:id', 
-    component: Watch, 
-    title: 'Watch Anime' 
+  {
+    path: 'watch/:id',
+    component: Watch,
+    title: 'Watch — Last Train Home',
   },
-  // Wildcard route: Redirects invalid URLs to home
-  { 
-    path: '**', 
-    redirectTo: '' 
-  }
+  {
+    path: '**',
+    redirectTo: '',
+  },
 ];
